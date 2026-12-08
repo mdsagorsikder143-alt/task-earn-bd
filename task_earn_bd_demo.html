@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task Earn BD — Demo</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#17231d;--muted:#64736a;--green:#087c4a;--line:#e1e9e3;--soft:#eaf6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#075d39;color:white;padding:18px 16px}header .wrap,main{max-width:980px;margin:auto}
+.brand{font-size:23px;font-weight:800}header p{margin:4px 0 0;color:#d9f3e4;font-size:13px}
+main{padding:18px 14px 40px}.notice{background:#fff7df;border:1px solid #f1dda0;padding:12px 14px;border-radius:12px;color:#6b5110;font-size:13px;margin-bottom:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;cursor:pointer;font-weight:650;color:var(--ink)}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}.metric{font-size:26px;font-weight:800;color:var(--green);margin-top:5px}.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.pill{font-size:12px;padding:4px 9px;border-radius:30px;background:var(--soft);color:var(--green);font-weight:700}
+button.primary{background:var(--green);color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#eef3ef;color:#244333;border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;font:inherit;margin:6px 0 12px;background:white}label{font-weight:650;font-size:13px}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 6px}.task{display:flex;justify-content:space-between;gap:12px;align-items:center}.task+ .task{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.hidden{display:none!important}.status{font-size:12px;font-weight:700}.pending{color:#996500}.approved{color:#087c4a}.paid{color:#2458a5}.rejected{color:#b23a32}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:520px){.task{align-items:flex-start;flex-direction:column}.row.mobile{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">🌿 Task Earn BD</div><p>ছোট কাজ • পয়েন্ট • ম্যানুয়াল পেমেন্ট (ডেমো)</p></div></header>
+<main>
+<div class="notice"><b>ডেমো সংস্করণ:</b> এই ফাইলটি শুধু একটি ব্রাউজারে পরীক্ষার জন্য। এখানে আসল অ্যাকাউন্ট, সার্ভার, নিরাপদ লগইন বা বিকাশ পেমেন্ট নেই। কোনো আসল বিকাশ নম্বর, PIN বা OTP লিখবেন না।</div>
+<nav>
+<button class="tab active" data-tab="home">ড্যাশবোর্ড</button>
+<button class="tab" data-tab="tasks">কাজের তালিকা</button>
+<button class="tab" data-tab="submit">কাজ জমা</button>
+<button class="tab" data-tab="withdraw">উত্তোলন</button>
+<button class="tab" data-tab="admin">অ্যাডমিন প্যানেল</button>
+</nav>
+<section id="home">
+<div class="grid">
+<div class="card"><div class="muted">মোট পয়েন্ট</div><div class="metric" id="points">250</div></div>
+<div class="card"><div class="muted">আনুমানিক ব্যালেন্স</div><div class="metric" id="balance">৳২৫.০০</div><div class="muted">ডেমো রেট: ১০ পয়েন্ট = ৳১</div></div>
+<div class="card"><div class="muted">জমা দেওয়া কাজ</div><div class="metric" id="subCount">0</div></div>
+</div>
+<div class="card"><h2>আপনার কাজের অবস্থা</h2><div id="recent" class="muted">এখনো কোনো কাজ জমা হয়নি।</div></div>
+</section>
+<section id="tasks" class="hidden">
+<div class="card"><h2>আজকের কাজ</h2><div id="taskList"></div></div>
+</section>
+<section id="submit" class="hidden">
+<div class="card"><h2>কাজ জমা দিন</h2>
+<label>কাজ নির্বাচন করুন</label><select id="taskSelect"></select>
+<label>কাজের প্রমাণ / সংক্ষিপ্ত বিবরণ</label><textarea id="proof" rows="4" placeholder="ডেমো বিবরণ লিখুন (কোনো পাসওয়ার্ড বা ব্যক্তিগত তথ্য নয়)"></textarea>
+<button class="primary" id="sendTask">কাজ জমা দিন</button><p class="muted">জমা দেওয়ার পর অ্যাডমিন যাচাই করবেন। অনুমোদন না হওয়া পর্যন্ত পয়েন্ট যোগ হবে না।</p>
+</div></section>
+<section id="withdraw" class="hidden">
+<div class="card"><h2>টাকা উত্তোলনের আবেদন</h2>
+<div class="muted">ডেমো ব্যালেন্স: <b id="withdrawBalance">৳২৫.০০</b> • ন্যূনতম উত্তোলন: ৳৫০ (ডেমো)</div>
+<label>কত টাকা তুলতে চান?</label><input id="amount" type="number" min="50" placeholder="যেমন ৫০">
+<label>বিকাশ নম্বর (শুধু ডেমো নম্বর ব্যবহার করুন)</label><input id="bkash" inputmode="numeric" placeholder="01XXXXXXXXX">
+<button class="primary" id="requestPay">উত্তোলনের আবেদন করুন</button>
+<p class="muted">বাস্তব সাইটে নম্বরটি সীমিতভাবে সংরক্ষণ, সম্মতি, নিরাপত্তা ও অ্যাডমিন অ্যাক্সেস নিয়ন্ত্রণ দরকার। PIN/OTP কখনো দেবেন না।</p>
+</div>
+<div class="card"><h2>আমার উত্তোলনের আবেদন</h2><div id="myRequests" class="muted">কোনো আবেদন নেই।</div></div>
+</section>
+<section id="admin" class="hidden">
+<div class="notice">এটি খোলা ডেমো অ্যাডমিন প্যানেল—কোনো পাসওয়ার্ড বা প্রকৃত নিরাপত্তা নেই। প্রকাশিত সাইটে সার্ভার-সুরক্ষিত অ্যাডমিন লগইন আবশ্যক।</div>
+<div class="card"><h2>কাজ যাচাই</h2><div id="adminSubs" class="muted">এখনো কোনো কাজ জমা হয়নি।</div></div>
+<div class="card"><h2>পেমেন্ট আবেদন যাচাই</h2><div id="adminPays" class="muted">এখনো কোনো আবেদন নেই।</div></div>
+<div class="card"><h2>নতুন কাজ যোগ করুন</h2>
+<label>কাজের নাম</label><input id="newTitle" placeholder="যেমন: একটি ছোট জরিপ পূরণ">
+<label>পুরস্কার (পয়েন্ট)</label><input id="newPoints" type="number" min="1" placeholder="যেমন ৫০">
+<button class="primary" id="addTask">কাজ যোগ করুন</button>
+</div>
+</section>
+</main>
+<footer>Task Earn BD • শিক্ষামূলক ডেমো প্রোটোটাইপ</footer>
+<script>
+const initialTasks=[{id:1,title:"একটি ছোট সাধারণ জ্ঞান কুইজ",points:50},{id:2,title:"একটি নমুনা পণ্যের বিবরণ পড়ে মতামত দিন",points:30},{id:3,title:"বাংলা বানান যাচাইয়ের নমুনা",points:20}];
+let state=JSON.parse(localStorage.getItem("tebd_demo")||"null")||{points:250,tasks:initialTasks,subs:[],pays:[]};
+const save=()=>{localStorage.setItem("tebd_demo",JSON.stringify(state));render()};
+const money=n=>"৳"+Number(n).toFixed(2);
+function render(){
+document.getElementById("points").textContent=state.points;
+document.getElementById("balance").textContent=money(state.points/10);
+document.getElementById("withdrawBalance").textContent=money(state.points/10);
+document.getElementById("subCount").textContent=state.subs.length;
+document.getElementById("taskList").innerHTML=state.tasks.map(t=>`<div class="task"><div><b>${esc(t.title)}</b><div class="muted">${t.points} পয়েন্ট</div></div><button class="secondary" onclick="chooseTask(${t.id})">কাজ জমা দিন</button></div>`).join("");
+document.getElementById("taskSelect").innerHTML=state.tasks.map(t=>`<option value="${t.id}">${esc(t.title)} — ${t.points} পয়েন্ট</option>`).join("");
+document.getElementById("recent").innerHTML=state.subs.length?state.subs.slice(-3).reverse().map(s=>`<p>${esc(s.title)} — <span class="status ${s.status}">${statusBn(s.status)}</span></p>`).join(""):"এখনো কোনো কাজ জমা হয়নি।";
+document.getElementById("myRequests").innerHTML=state.pays.length?state.pays.slice().reverse().map(p=>`<p>${money(p.amount)} — ${esc(p.number)} — <span class="status ${p.status}">${payBn(p.status)}</span></p>`).join(""):"কোনো আবেদন নেই।";
+document.getElementById("adminSubs").innerHTML=state.subs.length?state.subs.map((s,i)=>`<div class="task"><div><b>${esc(s.title)}</b><div class="muted">${esc(s.proof)}</div><span class="status ${s.status}">${statusBn(s.status)}</span></div><div>${s.status==="pending"?`<button class="primary" onclick="reviewSub(${i},'approved')">অনুমোদন</button> <button class="secondary" onclick="reviewSub(${i},'rejected')">বাতিল</button>`:"—"}</div></div>`).join(""):"কাজ জমা নেই।";
+document.getElementById("adminPays").innerHTML=state.pays.length?state.pays.map((p,i)=>`<div class="task"><div><b>${money(p.amount)}</b><div class="muted">ডেমো নম্বর: ${esc(p.number)}</div><span class="status ${p.status}">${payBn(p.status)}</span></div><div>${p.status==="pending"?`<button class="primary" onclick="markPaid(${i})">বিকাশে পাঠানো হয়েছে</button> <button class="secondary" onclick="rejectPay(${i})">বাতিল</button>`:"—"}</div></div>`).join(""):"আবেদন নেই।";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function statusBn(s){return s==="pending"?"যাচাই অপেক্ষায়":s==="approved"?"অনুমোদিত":"বাতিল"}
+function payBn(s){return s==="pending"?"পেমেন্ট অপেক্ষায়":s==="paid"?"পেমেন্ট সম্পন্ন":"বাতিল"}
+function chooseTask(id){document.getElementById("taskSelect").value=id;show("submit")}
+function show(id){document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+document.getElementById("sendTask").onclick=()=>{let t=state.tasks.find(x=>x.id==document.getElementById("taskSelect").value),proof=document.getElementById("proof").value.trim();if(!t||!proof)return alert("কাজ নির্বাচন করুন এবং বিবরণ লিখুন।");state.subs.push({title:t.title,points:t.points,proof,status:"pending"});document.getElementById("proof").value="";save();alert("ডেমো কাজ জমা হয়েছে।")};
+window.reviewSub=(i,status)=>{let s=state.subs[i];if(s.status!=="pending")return;s.status=status;if(status==="approved")state.points+=s.points;save()};
+document.getElementById("requestPay").onclick=()=>{let amount=Number(document.getElementById("amount").value),number=document.getElementById("bkash").value.trim();if(!Number.isFinite(amount)||amount<50||amount>state.points/10)return alert("ন্যূনতম ৳৫০ এবং ব্যালেন্সের মধ্যে আবেদন করুন।");if(!/^01\d{9}$/.test(number))return alert("ডেমো নম্বরটি ১১ সংখ্যার 01 দিয়ে শুরু হতে হবে। আসল নম্বর দেবেন না।");state.pays.push({amount,number,status:"pending"});document.getElementById("amount").value="";document.getElementById("bkash").value="";save();alert("ডেমো আবেদন জমা হয়েছে।")};
+window.markPaid=i=>{let p=state.pays[i];if(p.status!=="pending")return;if(!confirm("আপনি কি বিকাশে টাকা পাঠিয়েছেন? পাঠানোর পরেই নিশ্চিত করুন।"))return;p.status="paid";state.points-=Math.round(p.amount*10);save()};
+window.rejectPay=i=>{state.pays[i].status="rejected";save()};
+document.getElementById("addTask").onclick=()=>{let title=document.getElementById("newTitle").value.trim(),points=Number(document.getElementById("newPoints").value);if(!title||points<1)return alert("কাজের নাম ও পয়েন্ট লিখুন।");state.tasks.push({id:Date.now(),title,points});document.getElementById("newTitle").value="";document.getElementById("newPoints").value="";save()};
+render();
+</script>
+</body></html>
